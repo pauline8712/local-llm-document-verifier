@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ContractLens.Api/ContractLens.Api.csproj" />
+    <Project Path="src/ContractLens.Core/ContractLens.Core.csproj" />
+    <Project Path="src/ContractLens.Infrastructure/ContractLens.Infrastructure.csproj" />
+    <Project Path="src/ContractLens.Web/ContractLens.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ContractLens.Evaluation/ContractLens.Evaluation.csproj" />
+    <Project Path="tests/ContractLens.Tests/ContractLens.Tests.csproj" />
+  </Folder>
+</Solution>
