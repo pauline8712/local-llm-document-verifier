@@ -15,3 +15,5 @@ public sealed record InvoiceSummary(
 {
     public DocumentType Type => DocumentType.Invoice;
 }
+
+//För fakturor

@@ -17,3 +17,5 @@ public sealed record ContractSummary(
 }
 
 //Varje fält är en uppgift (en fact) med en källa och en stämpel. Det vill säga vart den kommer ifrån och om den har kontrollerats. (verificationstatus). Med källor så är det documentchunk och fact.cs. 
+
+//För avtal
