@@ -1,0 +1,12 @@
+{
+  "parties": [
+    { "name": "Lindgårdens Fastigheter AB", "role": "hyresvärd" },
+    { "name": "Sara Holm", "role": "hyresgäst" }
+  ],
+  "startDate": "2027-02-01",
+  "endDate": null,
+  "price": { "amount": 9200, "currency": "SEK", "period": "month" },
+  "noticePeriod": "3 månader",
+  "liabilityLimit": null,
+  "penalty": "Påminnelseavgift 60 kr samt dröjsmålsränta enligt räntelagen"
+}

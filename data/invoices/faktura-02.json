@@ -1,0 +1,9 @@
+{
+  "supplier": "Cloudhaven GmbH",
+  "invoiceNumber": "INV-88213",
+  "invoiceDate": "2027-01-15",
+  "dueDate": "2027-02-14",
+  "totalAmount": { "amount": 1200.00, "currency": "EUR", "period": null },
+  "vat": { "amount": 0, "currency": "EUR", "period": null },
+  "paymentReference": null
+}

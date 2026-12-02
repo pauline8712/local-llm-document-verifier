@@ -1,0 +1,12 @@
+{
+  "parties": [
+    { "name": "Nordljus Data AB", "role": "arbetsgivare" },
+    { "name": "Elin Berg", "role": "arbetstagare" }
+  ],
+  "startDate": "2027-03-01",
+  "endDate": null,
+  "price": { "amount": 42000, "currency": "SEK", "period": "month" },
+  "noticePeriod": null,
+  "liabilityLimit": null,
+  "penalty": null
+}

@@ -1,0 +1,17 @@
+INVOICE
+
+Cloudhaven GmbH
+Hauptstraße 21, 10115 Berlin, Germany
+
+Bill to: Hallström Logistik AB, Sweden
+
+Invoice no: INV-88213
+Invoice date: 15 January 2027
+Due date: 14 February 2027
+
+Cloud hosting, annual plan            1 200,00 EUR
+
+Total                                 1 200,00 EUR
+VAT 0 % – reverse charge applies
+
+Bank: IBAN DE89 3704 0044 0532 0130 00

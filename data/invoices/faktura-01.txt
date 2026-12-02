@@ -1,0 +1,20 @@
+FAKTURA
+
+Nordnät Telecom AB
+Storgatan 8, 111 22 Stockholm
+
+Kund: Hallström Logistik AB
+Kundnummer: 50231
+
+Fakturanummer: 2027-0412
+Fakturadatum: 2027-02-03
+Förfallodatum: 2027-03-05
+
+Mobilabonnemang, 5 st          1 995,00 kr
+Bredband företag                  799,00 kr
+
+Summa exkl. moms               2 794,00 kr
+Moms 25 %                        698,50 kr
+Att betala                     3 492,50 kr
+
+Betala till bankgiro 5512-3344. Ange OCR-nummer: 44120987332

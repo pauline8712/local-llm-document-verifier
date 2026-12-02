@@ -1,0 +1,9 @@
+{
+  "supplier": "Brightwave Consulting AB",
+  "invoiceNumber": "1007",
+  "invoiceDate": "2027-05-02",
+  "dueDate": "2027-06-01",
+  "totalAmount": { "amount": 73625.00, "currency": "SEK", "period": null },
+  "vat": { "amount": 14725.00, "currency": "SEK", "period": null },
+  "paymentReference": "10070023"
+}

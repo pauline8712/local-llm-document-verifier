@@ -1,0 +1,25 @@
+KONSULTAVTAL
+
+1. Parter
+Detta avtal har slutits mellan Brightwave Consulting AB ("Konsulten") och Hallström Logistik AB ("Kunden").
+
+2. Uppdrag
+Konsulten ska utveckla ett internt system för lagerhantering åt Kunden.
+
+3. Avtalsperiod
+Uppdraget påbörjas den 7 april 2027 och avslutas senast den 30 september 2027.
+
+4. Ersättning
+Kunden betalar 950 kronor per timme exklusive moms. Fakturering sker månadsvis i efterskott.
+
+5. Uppsägning
+Vardera parten får säga upp avtalet med 30 dagars skriftligt varsel.
+
+6. Ansvarsbegränsning
+Konsultens sammanlagda ansvar under detta avtal är begränsat till 200 000 kronor.
+
+7. Vite
+Om leveransen försenas av skäl som beror på Konsulten utgår vite med 2 000 kronor per påbörjad vecka, dock högst 20 000 kronor.
+
+8. Underskrifter
+Stockholm den 20 mars 2027
