@@ -1,0 +1,9 @@
+{
+  "supplier": "Nordnät Telecom AB",
+  "invoiceNumber": "2027-0412",
+  "invoiceDate": "2027-02-03",
+  "dueDate": "2027-03-05",
+  "totalAmount": { "amount": 3492.50, "currency": "SEK", "period": null },
+  "vat": { "amount": 698.50, "currency": "SEK", "period": null },
+  "paymentReference": "44120987332"
+}

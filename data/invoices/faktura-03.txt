@@ -1,0 +1,20 @@
+FAKTURA
+
+Brightwave Consulting AB
+Kungsgatan 40, 111 35 Stockholm
+
+Kund: Hallström Logistik AB
+
+Fakturanummer: 1007
+Fakturadatum: 2027-05-02
+Betalningsvillkor: 30 dagar netto
+Förfallodatum: 2027-06-01
+
+Avser: Utveckling av lagersystem, april 2027
+62 timmar à 950 kr                    58 900,00 kr
+
+Moms 25 %                             14 725,00 kr
+Att betala                            73 625,00 kr
+
+OCR: 10070023
+Observera: föregående faktura nr 1006 är fortfarande obetald.
