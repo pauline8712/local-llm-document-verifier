@@ -1,0 +1,12 @@
+{
+  "parties": [
+    { "name": "Brightwave Consulting AB", "role": "konsult" },
+    { "name": "Hallström Logistik AB", "role": "kund" }
+  ],
+  "startDate": "2027-04-07",
+  "endDate": "2027-09-30",
+  "price": { "amount": 950, "currency": "SEK", "period": "hour" },
+  "noticePeriod": "30 dagar",
+  "liabilityLimit": "200 000 kr",
+  "penalty": "2 000 kr per påbörjad vecka, högst 20 000 kr"
+}
