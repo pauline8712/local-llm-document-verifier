@@ -7,8 +7,9 @@ namespace ContractLens.Infrastructure.Ai;
 /// C# parses and maps it to ContractSummary afterwards.
 /// </summary>
 public sealed record ContractExtraction(
-    [property: Description("Avtalets parter med namn, roll och stycke.")]
-    List<PartyExtraction> Parties,
+    [property: Description("Avtalets parter, en per rad, som 'Namn (roll)', t.ex. 'Sara Holm (hyresgäst)'.")]
+    List<string> Parties,
+    int? PartiesChunk,
 
     [property: Description("Datum då avtalet börjar gälla, ÅÅÅÅ-MM-DD. Inte underskriftsdatumet.")]
     string? StartDate,
@@ -34,4 +35,3 @@ public sealed record ContractExtraction(
     string? Penalty,
     int? PenaltyChunk);
 
-public sealed record PartyExtraction(string Name, string Role, int Chunk);

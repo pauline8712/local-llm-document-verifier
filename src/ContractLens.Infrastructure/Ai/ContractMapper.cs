@@ -9,9 +9,10 @@ namespace ContractLens.Infrastructure.Ai;
 public static class ContractMapper
 {
     public static ContractSummary ToSummary(ContractExtraction e) => new(
-        Parties: (e.Parties ?? [])
-            .Where(p => !string.IsNullOrWhiteSpace(p?.Name))
-            .Select(p => new Fact<Party>(new Party(p.Name.Trim(), p.Role?.Trim() ?? ""), p.Chunk))
+            Parties: (e.Parties ?? [])
+            .Select(PartyParser.Parse)
+            .OfType<Party>()
+            .Select(p => new Fact<Party>(p, e.PartiesChunk ?? 0))
             .ToList(),
         StartDate: DateFact(e.StartDate, e.StartDateChunk),
         EndDate: DateFact(e.EndDate, e.EndDateChunk),
