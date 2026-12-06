@@ -31,7 +31,7 @@ public static class MoneyParser
 
     private static string? FindPeriod(string text) =>
         Regex.IsMatch(text, @"\btim(me|mar)?\b|\bhour") ? "hour" :
-        Regex.IsMatch(text, @"\bmån(ad|ader)?\b|\bmonth") ? "month" :
+        Regex.IsMatch(text, @"\bmån(ad|ader)?\b|månadslön|\bmonth") ? "month" :
         Regex.IsMatch(text, @"\bår\b|\bårlig|\byear") ? "year" :
         null;
 }

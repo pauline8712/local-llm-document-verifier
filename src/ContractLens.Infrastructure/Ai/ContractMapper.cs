@@ -1,34 +1,41 @@
-using System.Globalization;
+using ContractLens.Core.Documents;
 using ContractLens.Core.Extraction;
 using ContractLens.Core.Schemas;
 using ContractLens.Infrastructure.Parsing;
+using ContractLens.Infrastructure.TextExtraction;
 
 namespace ContractLens.Infrastructure.Ai;
 
-/// <summary>Maps the flat LLM answer (ContractExtraction) to the domain model (ContractSummary).</summary>
+/// <summary>
+/// Maps the LLM quotes (ContractExtraction) to the domain model (ContractSummary).
+/// C# parses each quote and finds which chunk it comes from.
+/// </summary>
 public static class ContractMapper
 {
-    public static ContractSummary ToSummary(ContractExtraction e) => new(
+    public static ContractSummary ToSummary(ContractExtraction e, IReadOnlyList<DocumentChunk> chunks)
+    {
+        // Chunk 0 = the quote was not found in the document, so verification will flag it.
+        int Locate(string? quote) => ChunkLocator.Find(quote, chunks) ?? 0;
+
+        return new ContractSummary(
             Parties: (e.Parties ?? [])
-            .Select(PartyParser.Parse)
-            .OfType<Party>()
-            .Select(p => new Fact<Party>(p, e.PartiesChunk ?? 0))
-            .ToList(),
-        StartDate: DateFact(e.StartDate, e.StartDateChunk),
-        EndDate: DateFact(e.EndDate, e.EndDateChunk),
-        Price: ToFact(MoneyParser.Parse(e.Price), e.PriceChunk),
-        NoticePeriod: ToFact(Clean(e.NoticePeriod), e.NoticePeriodChunk),
-        LiabilityLimit: ToFact(Clean(e.LiabilityLimit), e.LiabilityLimitChunk),
-        Penalty: ToFact(Clean(e.Penalty), e.PenaltyChunk));
+                .Select(PartyParser.Parse)
+                .OfType<Party>()
+                .Select(p => new Fact<Party>(p, Locate(p.Name)))
+                .ToList(),
+            StartDate: DateFact(e.StartDate, Locate(e.StartDate)),
+            EndDate: DateFact(e.EndDate, Locate(e.EndDate)),
+            Price: ToFact(MoneyParser.Parse(e.Price), Locate(e.Price)),
+            NoticePeriod: ToFact(Clean(e.NoticePeriod), Locate(e.NoticePeriod)),
+            LiabilityLimit: ToFact(Clean(e.LiabilityLimit), Locate(e.LiabilityLimit)),
+            Penalty: ToFact(Clean(e.Penalty), Locate(e.Penalty)));
+    }
 
-    // A value without a chunk gets chunk 0, so verification later flags it as unsupported.
-    private static Fact<T>? ToFact<T>(T? value, int? chunk) where T : class =>
-        value is null ? null : new Fact<T>(value, chunk ?? 0);
+    private static Fact<T>? ToFact<T>(T? value, int chunk) where T : class =>
+        value is null ? null : new Fact<T>(value, chunk);
 
-    private static Fact<DateOnly>? DateFact(string? text, int? chunk) =>
-        DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
-            ? new Fact<DateOnly>(date, chunk ?? 0)
-            : null;
+    private static Fact<DateOnly>? DateFact(string? quote, int chunk) =>
+        DateParser.Parse(quote) is { } date ? new Fact<DateOnly>(date, chunk) : null;
 
     private static string? Clean(string? text) =>
         string.IsNullOrWhiteSpace(text) ? null : text.Trim();

@@ -3,35 +3,27 @@ using System.ComponentModel;
 namespace ContractLens.Infrastructure.Ai;
 
 /// <summary>
-/// Flat answer format for the LLM. The LLM copies text and points out the chunk;
-/// C# parses and maps it to ContractSummary afterwards.
+/// Flat answer format for the LLM. The LLM only quotes text from the document;
+/// C# finds the chunk, parses the values and maps them to ContractSummary.
 /// </summary>
 public sealed record ContractExtraction(
-    [property: Description("Avtalets parter, en per rad, som 'Namn (roll)', t.ex. 'Sara Holm (hyresgäst)'.")]
+    [property: Description("Avtalets parter som 'Namn (roll)', t.ex. 'Sara Holm (hyresgäst)'. Bara namnet på personen eller företaget, inga paragrafnummer.")]
     List<string> Parties,
-    int? PartiesChunk,
 
-    [property: Description("Datum då avtalet börjar gälla, ÅÅÅÅ-MM-DD. Inte underskriftsdatumet.")]
+    [property: Description("Citat: datumet då avtalet börjar gälla, t.ex. '1 februari 2027'. Inte underskriftsdatumet.")]
     string? StartDate,
-    int? StartDateChunk,
 
-    [property: Description("Datum då avtalet upphör, ÅÅÅÅ-MM-DD. Lämna tomt om avtalet löper tills vidare.")]
+    [property: Description("Citat: datumet då avtalet upphör. Lämna tomt om avtalet löper tills vidare.")]
     string? EndDate,
-    int? EndDateChunk,
 
-    [property: Description("Pris, hyra, lön eller arvode. Kopiera texten ordagrant, med valuta och period.")]
+    [property: Description("Citat: pris, hyra, lön eller arvode med belopp, valuta och period, t.ex. '9 200 kronor per månad'.")]
     string? Price,
-    int? PriceChunk,
 
-    [property: Description("Uppsägningstid. Kopiera texten ordagrant.")]
+    [property: Description("Citat: uppsägningstiden.")]
     string? NoticePeriod,
-    int? NoticePeriodChunk,
 
-    [property: Description("Ansvarsbegränsning. Kopiera texten ordagrant.")]
+    [property: Description("Citat: ansvarsbegränsningen.")]
     string? LiabilityLimit,
-    int? LiabilityLimitChunk,
 
-    [property: Description("Vite eller avgift vid avtalsbrott eller sen betalning. Kopiera texten ordagrant.")]
-    string? Penalty,
-    int? PenaltyChunk);
-
+    [property: Description("Citat: vite eller avgift vid avtalsbrott eller sen betalning.")]
+    string? Penalty);

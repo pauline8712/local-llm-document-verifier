@@ -8,6 +8,7 @@ public class MoneyParserTests
     [InlineData("9 200 kronor per månad", 9200, "SEK", "month")]
     [InlineData("950 kronor per timme exklusive moms", 950, "SEK", "hour")]
     [InlineData("42 000 kronor", 42000, "SEK", null)]
+    [InlineData("Månadslönen är 42 000 kronor", 42000, "SEK", "month")]
     [InlineData("1 200,00 EUR", 1200, "EUR", null)]
     [InlineData("12 000 kr per år", 12000, "SEK", "year")]
     public void Parse_ValidText_ReturnsMoney(string text, double amount, string currency, string? period)
