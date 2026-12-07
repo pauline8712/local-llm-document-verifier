@@ -17,6 +17,19 @@ public static class ContractMapper
         // Chunk 0 = the quote was not found in the document, so verification will flag it.
         int Locate(string? quote) => ChunkLocator.Find(quote, chunks) ?? 0;
 
+        // First: turn "no value" answers (SAKNAS, "ingen uppgift" ...) into null,
+        // so they never become facts.
+        e = e with
+        {
+            Parties = (e.Parties ?? []).Where(p => !NoValue.Matches(p)).ToList(),
+            StartDate = NoValue.Clean(e.StartDate),
+            EndDate = NoValue.Clean(e.EndDate),
+            Price = NoValue.Clean(e.Price),
+            NoticePeriod = NoValue.Clean(e.NoticePeriod),
+            LiabilityLimit = NoValue.Clean(e.LiabilityLimit),
+            Penalty = NoValue.Clean(e.Penalty)
+        };
+
         return new ContractSummary(
             Parties: (e.Parties ?? [])
                 .Select(PartyParser.Parse)
@@ -26,9 +39,9 @@ public static class ContractMapper
             StartDate: DateFact(e.StartDate, Locate(e.StartDate)),
             EndDate: DateFact(e.EndDate, Locate(e.EndDate)),
             Price: ToFact(MoneyParser.Parse(e.Price), Locate(e.Price)),
-            NoticePeriod: ToFact(Clean(e.NoticePeriod), Locate(e.NoticePeriod)),
-            LiabilityLimit: ToFact(Clean(e.LiabilityLimit), Locate(e.LiabilityLimit)),
-            Penalty: ToFact(Clean(e.Penalty), Locate(e.Penalty)));
+            NoticePeriod: ToFact(e.NoticePeriod, Locate(e.NoticePeriod)),
+            LiabilityLimit: ToFact(e.LiabilityLimit, Locate(e.LiabilityLimit)),
+            Penalty: ToFact(e.Penalty, Locate(e.Penalty)));
     }
 
     private static Fact<T>? ToFact<T>(T? value, int chunk) where T : class =>
@@ -36,7 +49,4 @@ public static class ContractMapper
 
     private static Fact<DateOnly>? DateFact(string? quote, int chunk) =>
         DateParser.Parse(quote) is { } date ? new Fact<DateOnly>(date, chunk) : null;
-
-    private static string? Clean(string? text) =>
-        string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 }

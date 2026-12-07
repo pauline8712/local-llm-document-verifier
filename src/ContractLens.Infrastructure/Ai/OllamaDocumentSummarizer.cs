@@ -31,7 +31,7 @@ public sealed class OllamaDocumentSummarizer(IChatClient chatClient) : IDocument
         sb.AppendLine("Regler:");
         sb.AppendLine("- Använd ENDAST information som står i texten. Hitta aldrig på något.");
         sb.AppendLine("- Citera texten ordagrant, precis som den står i dokumentet.");
-        sb.AppendLine("- Lämna fältet tomt om uppgiften inte finns i texten.");
+        sb.AppendLine("- Om en uppgift inte står i texten: skriv SAKNAS. Gissa aldrig.");
         sb.AppendLine();
         sb.AppendLine("Dokument:");
         sb.AppendLine(string.Join("\n\n", document.Chunks.Select(c => c.Text)));
