@@ -46,6 +46,17 @@ public class ContractEvaluationTests(ITestOutputHelper output)
             foreach (var (field, outcome) in result.Where(r => r.Value != FieldOutcome.Correct))
                 output.WriteLine($"    {field}: {outcome}");
 
+            // Show the LLM answer for documents with errors, to see what went wrong
+            if (result.Values.Any(v => v != FieldOutcome.Correct))
+            {
+                var json = JsonSerializer.Serialize(actual, new JsonSerializerOptions
+                {
+                    WriteIndented = true,
+                    Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+                });
+                output.WriteLine($"    AI answer: {json}");
+            }
+
             foreach (var outcome in result.Values)
                 totals[outcome] = totals.GetValueOrDefault(outcome) + 1;
             totalFields += result.Count;

@@ -8,7 +8,7 @@ public static class TestEnvironment
 {
     public static string RepoRoot { get; } = FindRepoRoot();
 
-    public static OllamaDocumentSummarizer CreateSummarizer(string model = "qwen2.5:7b")
+    public static OllamaDocumentSummarizer CreateSummarizer(string model = "llama3.1:8b")
     {
         var http = new HttpClient
         {

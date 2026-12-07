@@ -6,7 +6,7 @@ using Microsoft.Extensions.AI;
 
 namespace ContractLens.Infrastructure.Ai;
 
-/// <summary>Asks a local LLM (via IChatClient) to extract facts, then maps them to the domain model.</summary>
+/// <summary>Asks a local LLM (via IChatClient) to quote facts, then maps them to the domain model.</summary>
 public sealed class OllamaDocumentSummarizer(IChatClient chatClient) : IDocumentSummarizer
 {
     public async Task<TSummary> SummarizeAsync<TSummary>(SourceDocument document, CancellationToken ct = default)
@@ -18,7 +18,7 @@ public sealed class OllamaDocumentSummarizer(IChatClient chatClient) : IDocument
         if (typeof(TSummary) == typeof(ContractSummary))
         {
             var response = await chatClient.GetResponseAsync<ContractExtraction>(prompt, options: options, cancellationToken: ct);
-            return (TSummary)(object)ContractMapper.ToSummary(response.Result);
+            return (TSummary)(object)ContractMapper.ToSummary(response.Result, document.Chunks);
         }
 
         throw new NotSupportedException($"{typeof(TSummary).Name} is not supported yet.");
@@ -30,17 +30,11 @@ public sealed class OllamaDocumentSummarizer(IChatClient chatClient) : IDocument
         sb.AppendLine("Du hittar uppgifter i ett dokument.");
         sb.AppendLine("Regler:");
         sb.AppendLine("- Använd ENDAST information som står i texten. Hitta aldrig på något.");
-        sb.AppendLine("- Kopiera texten ordagrant när fältet ber om det.");
-        sb.AppendLine("- Ange för varje uppgift numret på stycket där den står (fälten som slutar på Chunk).");
-        sb.AppendLine("- Lämna fältet tomt om uppgiften inte finns i texten.");
-        sb.AppendLine("- Datum skrivs ÅÅÅÅ-MM-DD.");
+        sb.AppendLine("- Citera texten ordagrant, precis som den står i dokumentet.");
+        sb.AppendLine("- Om en uppgift inte står i texten: skriv SAKNAS. Gissa aldrig.");
         sb.AppendLine();
         sb.AppendLine("Dokument:");
-        foreach (var chunk in document.Chunks)
-        {
-            sb.AppendLine($"[{chunk.Id}] {chunk.Text}");
-            sb.AppendLine();
-        }
+        sb.AppendLine(string.Join("\n\n", document.Chunks.Select(c => c.Text)));
         return sb.ToString();
     }
 }
