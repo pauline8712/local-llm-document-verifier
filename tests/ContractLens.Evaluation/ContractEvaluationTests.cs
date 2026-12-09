@@ -1,5 +1,6 @@
 using System.Text.Json;
 using ContractLens.Core.Documents;
+using ContractLens.Core.Extraction;
 using ContractLens.Core.Schemas;
 using ContractLens.Infrastructure.TextExtraction;
 using Xunit.Abstractions;
@@ -17,6 +18,7 @@ public class ContractEvaluationTests(ITestOutputHelper output)
         var folder = Path.Combine(TestEnvironment.RepoRoot, "data", "contracts");
         var totals = new Dictionary<FieldOutcome, int>();
         var totalFields = 0;
+        int errorsWithValue = 0, caught = 0, falseAlarms = 0;
 
         output.WriteLine($"{"Document",-24} {"Correct",8} {"Missed",8} {"Halluc.",8} {"Wrong",8}");
 
@@ -36,6 +38,7 @@ public class ContractEvaluationTests(ITestOutputHelper output)
             // Act: run the LLM and compare with the ground truth
             var actual = await summarizer.SummarizeAsync<ContractSummary>(document);
             var result = ContractEvaluator.Compare(expected, actual);
+            var statuses = ContractEvaluator.Statuses(actual);
 
             // Report: one row per document, then the fields that were not correct
             int Count(FieldOutcome o) => result.Values.Count(v => v == o);
@@ -44,7 +47,23 @@ public class ContractEvaluationTests(ITestOutputHelper output)
                              $"{Count(FieldOutcome.Missed),8} {Count(FieldOutcome.Hallucinated),8} {Count(FieldOutcome.Wrong),8}");
 
             foreach (var (field, outcome) in result.Where(r => r.Value != FieldOutcome.Correct))
-                output.WriteLine($"    {field}: {outcome}");
+                output.WriteLine($"    {field}: {outcome} (verification: {statuses[field]?.ToString() ?? "-"})");
+
+            // Verification: did it flag the errors, and did it wrongly flag correct answers?
+            foreach (var (field, outcome) in result)
+            {
+                var flagged = statuses[field] is { } status && status != VerificationStatus.Verified;
+
+                if (outcome is FieldOutcome.Hallucinated or FieldOutcome.Wrong)
+                {
+                    errorsWithValue++;
+                    if (flagged) caught++;
+                }
+                else if (outcome == FieldOutcome.Correct && flagged)
+                {
+                    falseAlarms++;
+                }
+            }
 
             // Show the LLM answer for documents with errors, to see what went wrong
             if (result.Values.Any(v => v != FieldOutcome.Correct))
@@ -66,5 +85,7 @@ public class ContractEvaluationTests(ITestOutputHelper output)
         output.WriteLine("");
         output.WriteLine($"TOTAL: {correct}/{totalFields} correct ({100.0 * correct / totalFields:F0} %), " +
                          $"{totals.GetValueOrDefault(FieldOutcome.Hallucinated)} hallucinations");
+        output.WriteLine($"VERIFICATION: flagged {caught}/{errorsWithValue} wrong or made-up answers, " +
+                         $"{falseAlarms} false alarms");
     }
 }

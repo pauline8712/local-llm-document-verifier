@@ -2,11 +2,12 @@ using System.Text;
 using ContractLens.Core.Abstractions;
 using ContractLens.Core.Documents;
 using ContractLens.Core.Schemas;
+using ContractLens.Infrastructure.Verification;
 using Microsoft.Extensions.AI;
 
 namespace ContractLens.Infrastructure.Ai;
 
-/// <summary>Asks a local LLM (via IChatClient) to quote facts, then maps them to the domain model.</summary>
+/// <summary>Asks a local LLM (via IChatClient) to quote facts, maps them to the domain model and verifies every fact.</summary>
 public sealed class OllamaDocumentSummarizer(IChatClient chatClient) : IDocumentSummarizer
 {
     public async Task<TSummary> SummarizeAsync<TSummary>(SourceDocument document, CancellationToken ct = default)
@@ -18,7 +19,8 @@ public sealed class OllamaDocumentSummarizer(IChatClient chatClient) : IDocument
         if (typeof(TSummary) == typeof(ContractSummary))
         {
             var response = await chatClient.GetResponseAsync<ContractExtraction>(prompt, options: options, cancellationToken: ct);
-            return (TSummary)(object)ContractMapper.ToSummary(response.Result, document.Chunks);
+            var summary = ContractMapper.ToSummary(response.Result, document.Chunks);
+            return (TSummary)(object)ContractVerifier.Verify(summary, document);
         }
 
         throw new NotSupportedException($"{typeof(TSummary).Name} is not supported yet.");
