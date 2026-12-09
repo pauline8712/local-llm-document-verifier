@@ -29,6 +29,19 @@ public static class ContractEvaluator
         ["Penalty"]        = CompareText(expected.Penalty, actual.Penalty?.Value),
     };
 
+    /// <summary>The verification status per field, so the evaluation can see which errors were caught.</summary>
+    public static Dictionary<string, VerificationStatus?> Statuses(ContractSummary actual) => new()
+    {
+        // For parties, the worst status counts (Verified < Uncertain < NotFoundInSource)
+        ["Parties"]        = actual.Parties.Count == 0 ? null : actual.Parties.Max(p => p.Status),
+        ["StartDate"]      = actual.StartDate?.Status,
+        ["EndDate"]        = actual.EndDate?.Status,
+        ["Price"]          = actual.Price?.Status,
+        ["NoticePeriod"]   = actual.NoticePeriod?.Status,
+        ["LiabilityLimit"] = actual.LiabilityLimit?.Status,
+        ["Penalty"]        = actual.Penalty?.Status,
+    };
+
     private static FieldOutcome CompareValue(object? expected, object? actual) =>
         Presence(expected, actual)
         ?? (expected!.Equals(actual) ? FieldOutcome.Correct : FieldOutcome.Wrong);
