@@ -29,4 +29,14 @@ public class MoneyParserTests
     {
         Assert.Null(MoneyParser.Parse(text));
     }
+
+    [Theory]
+    [InlineData("Hyran är 9 200 kronor per månad.", "month")]
+    [InlineData("Månadslönen är 42 000 kronor.", "month")]
+    [InlineData("Kunden betalar 950 kronor per timme.", "hour")]
+    [InlineData("Köpesumman är 85 000 kronor.", null)]
+    public void PeriodIn_Text_ReturnsPeriod(string text, string? period)
+    {
+        Assert.Equal(period, MoneyParser.PeriodIn(text));
+    }
 }
