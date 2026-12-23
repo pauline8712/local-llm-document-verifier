@@ -24,6 +24,9 @@ public static class MoneyParser
         return new Money(amount, FindCurrency(lower), FindPeriod(lower));
     }
 
+    /// <summary>Finds a period ("month", "year", "hour") anywhere in a text, e.g. a whole chunk.</summary>
+    public static string? PeriodIn(string text) => FindPeriod(text.ToLowerInvariant());
+
     private static string FindCurrency(string text) =>
         Regex.IsMatch(text, @"\beur\b|€") ? "EUR" :
         Regex.IsMatch(text, @"\busd\b|\$") ? "USD" :

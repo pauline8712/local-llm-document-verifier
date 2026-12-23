@@ -17,6 +17,20 @@ public static class ContractMapper
         // Chunk 0 = the quote was not found in the document, so verification will flag it.
         int Locate(string? quote) => ChunkLocator.Find(quote, chunks) ?? 0;
 
+        // If the quote has no period ("9 200 kronor"), read it from the chunk the quote came from
+        Fact<Money>? PriceFact(string? quote)
+        {
+            var money = MoneyParser.Parse(quote);
+            if (money is null) return null;
+
+            var chunkId = Locate(quote);
+            var chunk = chunks.FirstOrDefault(c => c.Id == chunkId);
+            if (money.Period is null && chunk is not null)
+                money = money with { Period = MoneyParser.PeriodIn(chunk.Text) };
+
+            return new Fact<Money>(money, chunkId);
+        }
+
         // First: turn "no value" answers (SAKNAS, "ingen uppgift" ...) into null,
         // so they never become facts.
         e = e with
@@ -38,7 +52,7 @@ public static class ContractMapper
                 .ToList(),
             StartDate: DateFact(e.StartDate, Locate(e.StartDate)),
             EndDate: DateFact(e.EndDate, Locate(e.EndDate)),
-            Price: ToFact(MoneyParser.Parse(e.Price), Locate(e.Price)),
+            Price: PriceFact(e.Price),
             NoticePeriod: ToFact(e.NoticePeriod, Locate(e.NoticePeriod)),
             LiabilityLimit: ToFact(e.LiabilityLimit, Locate(e.LiabilityLimit)),
             Penalty: ToFact(e.Penalty, Locate(e.Penalty)));
