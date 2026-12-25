@@ -8,15 +8,19 @@ namespace ContractLens.Infrastructure.Verification;
 
 /// <summary>
 /// Checks one extracted fact against the document and sets its verification status:
-/// NotFoundInSource if the cited chunk does not exist, Verified if the value is written in the chunk,
-/// otherwise Uncertain.
+/// NotFoundInSource if the cited chunk does not exist, Verified if the value is written in the chunk
+/// (and the chunk is about the right topic, when keywords are given), otherwise Uncertain.
 /// </summary>
 public static class FactVerifier
 {
     private static readonly CultureInfo Swedish = new("sv-SE");
     private static readonly CultureInfo English = new("en-US");
 
-    public static Fact<T> Verify<T>(Fact<T> fact, SourceDocument document)
+    /// <param name="keywords">
+    /// Optional words that show the chunk is about the right topic, e.g. "ansvar" for a liability limit.
+    /// If none of them is in the chunk, the fact is Uncertain even if the value is there.
+    /// </param>
+    public static Fact<T> Verify<T>(Fact<T> fact, SourceDocument document, IReadOnlyCollection<string>? keywords = null)
     {
         var chunk = document.GetChunk(fact.SourceChunkId);
         if (chunk is null)
@@ -24,8 +28,9 @@ public static class FactVerifier
 
         var chunkText = Normalize(chunk.Text);
         var found = SearchTerms(fact.Value!).Any(term => chunkText.Contains(Normalize(term)));
+        var rightTopic = keywords is null || keywords.Count == 0 || keywords.Any(k => chunkText.Contains(k));
 
-        return fact with { Status = found ? VerificationStatus.Verified : VerificationStatus.Uncertain };
+        return fact with { Status = found && rightTopic ? VerificationStatus.Verified : VerificationStatus.Uncertain };
     }
 
     // The ways a value can be written in a document
