@@ -53,4 +53,47 @@ public class ContractVerifierTests
 
         Assert.Equal(VerificationStatus.Unverified, summary.StartDate!.Status);
     }
+
+    // A lease with a chunk about late payment and one about liability, to test the field keywords
+    private static readonly SourceDocument LeaseWithFees = new()
+    {
+        FileName = "hyresavtal.txt",
+        Type = DocumentType.Contract,
+        Chunks =
+        [
+            new(1, "§6 Dröjsmål\nVid försenad betalning utgår en påminnelseavgift om 60 kronor."),
+            new(2, "§7 Ansvar\nHyresvärdens ansvar är begränsat till 50 000 kronor.")
+        ]
+    };
+
+    private static ContractSummary WithLiability(string value, int chunk) => new(
+        Parties: [], StartDate: null, EndDate: null, Price: null, NoticePeriod: null,
+        LiabilityLimit: new Fact<string>(value, chunk), Penalty: null);
+
+    [Fact]
+    public void Verify_LiabilityFromChunkAboutLatePayment_IsUncertain()
+    {
+        // "60 kronor" is in the document, but in a chunk about late payment, not liability
+        var verified = ContractVerifier.Verify(WithLiability("60 kronor", 1), LeaseWithFees);
+
+        Assert.Equal(VerificationStatus.Uncertain, verified.LiabilityLimit!.Status);
+    }
+
+    [Fact]
+    public void Verify_LiabilityFromChunkAboutLiability_IsVerified()
+    {
+        var verified = ContractVerifier.Verify(WithLiability("50 000 kronor", 2), LeaseWithFees);
+
+        Assert.Equal(VerificationStatus.Verified, verified.LiabilityLimit!.Status);
+    }
+
+    [Fact]
+    public void Verify_PenaltyFromChunkAboutLatePayment_IsVerified()
+    {
+        var summary = WithLiability("50 000 kronor", 2) with { Penalty = new Fact<string>("påminnelseavgift om 60 kronor", 1) };
+
+        var verified = ContractVerifier.Verify(summary, LeaseWithFees);
+
+        Assert.Equal(VerificationStatus.Verified, verified.Penalty!.Status);
+    }
 }
