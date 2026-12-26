@@ -1,6 +1,8 @@
 using ContractLens.Web.Components;
 using ContractLens.Core.Abstractions;
 using ContractLens.Infrastructure.Ai;
+using ContractLens.Infrastructure.Analysis;
+using ContractLens.Infrastructure.TextExtraction;
 using Microsoft.Extensions.AI;
 using OllamaSharp;
 
@@ -24,6 +26,8 @@ builder.Services.AddSingleton<IChatClient>(_ =>
 });
 
 builder.Services.AddSingleton<IDocumentSummarizer, OllamaDocumentSummarizer>();
+builder.Services.AddSingleton<ITextExtractor, PlainTextExtractor>();
+builder.Services.AddSingleton<DocumentAnalyzer>();
 
 var app = builder.Build();
 
