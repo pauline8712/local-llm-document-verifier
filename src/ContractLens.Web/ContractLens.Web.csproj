@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ContractLens.Core\ContractLens.Core.csproj" />
+    <ProjectReference Include="..\ContractLens.Infrastructure\ContractLens.Infrastructure.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

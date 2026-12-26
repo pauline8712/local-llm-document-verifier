@@ -1,10 +1,29 @@
 using ContractLens.Web.Components;
+using ContractLens.Core.Abstractions;
+using ContractLens.Infrastructure.Ai;
+using Microsoft.Extensions.AI;
+using OllamaSharp;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+// AI: read the Ollama settings from appsettings.json
+var ollama = builder.Configuration.GetSection("Ollama");
+
+builder.Services.AddSingleton<IChatClient>(_ =>
+{
+    var http = new HttpClient
+    {
+        BaseAddress = new Uri(ollama["Url"]!),
+        Timeout = TimeSpan.FromMinutes(ollama.GetValue("TimeoutMinutes", 10))
+    };
+    return new OllamaApiClient(http, ollama["Model"]!);
+});
+
+builder.Services.AddSingleton<IDocumentSummarizer, OllamaDocumentSummarizer>();
 
 var app = builder.Build();
 
